@@ -100,3 +100,10 @@ macOS / Linux：
 - [自动化测试协作规范](docs/collaboration.md)
 - [学习路径](docs/learning-path.md)
 - [项目记忆](docs/project-memory.md)
+
+## 框架深入学习
+
+- [框架结构关系图](docs/framework-architecture.md)
+- [全部功能模块详细说明](docs/framework-modules.md)
+- [完整使用与维护手册](docs/framework-user-manual.md)
+- [五阶段阶梯式学习手册](docs/framework-learning-manual.md)

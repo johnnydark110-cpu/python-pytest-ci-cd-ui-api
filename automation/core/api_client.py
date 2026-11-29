@@ -8,23 +8,97 @@ from types import TracebackType
 from typing import Any, Self
 
 import allure
+
+"""
+第三方库 httpx。
+使用的对象
+- httpx.Client
+- httpx.Response
+- httpx.Timeout
+- httpx.BaseTransport
+- httpx.HTTPError
+功能
+- 同步 HTTP 请求。
+- 连接池。
+- 超时。
+- SSL 校验。
+- base_url。
+- 请求头合并。
+- JSON 序列化。
+- 网络异常。
+- MockTransport 测试。
+"""
 import httpx
 
 from .allure_utils import attach_redacted_json
+
+"""
+APITransportError: 没有获得正常 HTTP 响应:连接拒绝,DNS失败,超时,代理错误, 保存： method,url,cause
+CircuitOpenError: 熔断器在 HTTP 发送前阻止请求， 保存: method, url, retry_after_seconds
+ReadOnlyViolationError: 只读策略在 HTTP 发送前阻止写请求, 保存: method, url
+"""
 from .exceptions import (
     APITransportError,
     CircuitOpenError,
     ReadOnlyViolationError,
 )
+
+"""
+get_logger: 按 automation.* 命名空间返回 logger。
+format_log_data: 执行 redact_data → json.dumps 用于生成安全、可读的日志和附件内容。
+"""
 from .logger import format_log_data, get_logger
+
+"""
+record_request_exchange: 按当前测试保存: request, response
+内部使用 ContextVar, _REQUEST_HISTORY: ContextVar[list[dict[str, Any]] | None] 
+这样多个测试之间请求历史不会互相污染,每次记录前会调 redact_data()
+"""
 from .request_context import record_request_exchange
+
+"""
+RequestRateLimiter: 限制同一客户端相邻请求的最小间隔
+CircuitBreaker: 通过 closed/open/half_open 三态阻止故障期间的请求风暴
+"""
+
 from .request_guard import CircuitBreaker, RequestRateLimiter
+
+"""
+trace_context:
+返回当前测试的:
+TraceContext(
+    trace_id="...",
+    traffic_tag="automation.dev",
+)
+内部用 ContextVar 按测试隔离。
+"""
+
 from .trace_context import get_trace_context
 
-logger = get_logger(__name__)
+"""
+这是模块级 logger,用于:
+- 请求日志。
+- 响应日志。
+- 只读阻止。
+- 熔断阻止。
+- 传输异常。
+"""
+logger = get_logger(
+    __name__
+)  # __name__ 在当前模块运行时通常是 core.api_client， get_logger会转成 automation.core.api_client
 
-DEFAULT_BASE_URL = "http://127.0.0.1:8000"
-DEFAULT_TIMEOUT_SECONDS = 10.0
+DEFAULT_BASE_URL = "http://127.0.0.1:8000"  # 正式测试通常由 Settings 和 fixture 显式传入，不依赖该默认值
+DEFAULT_TIMEOUT_SECONDS = 10.0  # 默认 HTTP 超时 10 秒
+
+"""
+frozenset
+Python 内置类型。
+
+特点：
+- 无序集合。
+- 不可修改。
+- 成员检查速度快。
+"""
 READ_ONLY_METHODS = frozenset(
     {
         "GET",
@@ -64,14 +138,14 @@ class APIClient:
             headers=headers,
             verify=verify_ssl,
             transport=transport,
-        )
+        )  # httpx.Client 内部管理连接池，适合 session 级复用
         self.rate_limiter = RequestRateLimiter(
             min_request_interval_seconds,
-        )
+        )  # 构造限流器
         self.circuit_breaker = CircuitBreaker(
             circuit_failure_threshold,
             circuit_recovery_seconds,
-        )
+        )  # 构造熔断器
 
     def request(
         self,
@@ -81,13 +155,13 @@ class APIClient:
         params: Mapping[str, Any] | None = None,
         json_body: Any | None = None,
         headers: Mapping[str, str] | None = None,
-    ) -> httpx.Response:
+    ) -> httpx.Response:  # httpx.Response: 保留状态码, 保留 headers, 保留 request, 保留 text/content, 允许调用方 .json()
         """发送请求并记录脱敏后的完整请求响应上下文。"""
         normalized_path = f"/{path.lstrip('/')}"
         method = method.upper()
         request_url = f"{self.base_url}{normalized_path}"
 
-        if self.read_only and method not in READ_ONLY_METHODS:
+        if self.read_only and method not in READ_ONLY_METHODS:  # 只读检查
             logger.warning(
                 "只读模式阻止写请求: %s %s",
                 method,
@@ -98,7 +172,7 @@ class APIClient:
                 url=request_url,
             )
         try:
-            self.circuit_breaker.before_request(
+            self.circuit_breaker.before_request(  # 熔断检查
                 method=method,
                 url=request_url,
             )
@@ -106,11 +180,11 @@ class APIClient:
             logger.warning("请求被熔断器阻止: %s", exc)
             raise
 
-        self.rate_limiter.wait()
+        self.rate_limiter.wait()  # 限流等待
 
         started_at = perf_counter()
 
-        trace = get_trace_context()
+        trace = get_trace_context()  # trace注入
         request_headers = dict(headers) if headers is not None else {}
 
         if trace is not None:
@@ -265,6 +339,7 @@ class APIClient:
         """关闭底层连接池。"""
         self._client.close()
 
+    # 符合被上下文管理器使用时需要实现的两个方法
     def __enter__(self) -> Self:
         return self
 

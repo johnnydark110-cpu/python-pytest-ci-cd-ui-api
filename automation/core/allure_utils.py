@@ -10,6 +10,14 @@ from allure_commons.types import AttachmentType
 
 from .logger import format_log_data
 
+"""
+1. 调 format_log_data()。
+2. 递归脱敏敏感字段。
+3. JSON 格式化。
+4. 附加到 Allure。
+APIClient 不直接做 Allure 序列化和脱敏，避免职责混杂。
+"""
+
 
 def attach_redacted_json(name: str, data: Any) -> None:
     """脱敏后把数据作为 JSON 文件附加到当前 Allure 测试。"""
