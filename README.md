@@ -107,3 +107,4 @@ macOS / Linux：
 - [全部功能模块详细说明](docs/framework-modules.md)
 - [完整使用与维护手册](docs/framework-user-manual.md)
 - [五阶段阶梯式学习手册](docs/framework-learning-manual.md)
+- [阶段 1–7 完整原始课程记录](docs/framework-stage1-7-complete-course-record.md)

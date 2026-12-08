@@ -421,10 +421,17 @@
 - `app/backend/`：FastAPI 后端。
 - `app/frontend/`：前端静态资源。
 - `automation/`：独立 uv 项目与 pytest 自动化框架。
-- `automation/tests/`：pytest 用例目录。
-- `automation/config/`：后续环境与测试配置目录。
-- `automation/core/`：后续底层能力封装目录。
-- `docs/learning-path.md`、`docs/project-memory.md`：教学文档。
+- `automation/config/`：dev/staging/prod 配置、Pydantic 配置模型和环境执行档位策略。
+- `automation/core/`：HTTP、浏览器、日志、异常、trace、请求历史、限流熔断、数据库、契约、Allure 与 flaky 治理等通用能力。
+- `automation/services/`：鉴权、订单和 token 生命周期业务封装。
+- `automation/pages/`：BasePage、登录页和订单页页面对象。
+- `automation/utils/`：Faker 动态测试数据生成。
+- `automation/testdata/`：YAML 数据驱动数据和 JSON Schema 契约。
+- `automation/tests/`：API、UI、E2E、unit 与 pytest 基础学习用例。
+- `automation/report_analytics.py`：跨通道 flaky 合并、失败聚类和趋势分析。
+- `Dockerfile`、`docker-compose.yml`：app/automation 多阶段镜像与三通道容器化执行。
+- `.github/workflows/ci.yml`：静态检查、Docker 测试、Allure Pages、analytics、artifact 与失败通知。
+- `docs/`：学习路径、项目记忆、框架说明、使用手册、运行手册与协作规范。
 
 ## 已知问题
 
@@ -546,3 +553,10 @@
   - 每阶段包含目标、概念、真实代码讲解、设计思路、练习、误区和验收清单。
   - README 已增加“五阶段阶梯式学习手册”入口。
   - 已完成本地链接、代码围栏、模块覆盖、占位内容、标题结构和 `git diff --check` 校验。
+- 2026-11-30 新增阶段 1–7 完整原始课程归档：
+  - 从当前 Codex 线程原始 JSONL 提取阶段一首次请求至阶段七总验收答复。
+  - `docs/framework-stage1-7-complete-course-record.md`：34948 行、约 863 KB、219 条原始消息，其中用户消息 110 条、最终教学答复 109 条。
+  - 保留原始用户文本、教师最终答复、代码、命令、操作步骤和验收内容，不做摘要或改写。
+  - 排除隐藏推理、工具调用、工具输出、commentary 和内部交接摘要。
+  - 已完成源文本逐条精确比对，缺失数 0；七个阶段起点、219 条索引、代码围栏和 `git diff --check` 校验通过。
+  - README 已增加“阶段 1–7 完整原始课程记录”入口。

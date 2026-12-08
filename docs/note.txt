@@ -1,0 +1,29 @@
+1. """统一封装 HTTP 请求的基础 API 客户端。""" Python 会把它保存为模块的 __doc__，不影响运行流程
+2. from __future__ import annotations 让所有类型注解延迟求值，相当于以字符串形式保存
+3. mapping -> Mapping 表示只读键值映射协议, APIClient 只需要读取默认头和调用方头，不需要修改调用方的映射对象
+4. from time import perf_counter: 返回高分辨率单调计时值，单位秒, 适合测耗时
+5. from types import TracebackType: Python 标准库 types, 用于上下文管理器 __exit__() 的第三参数类型, 它表示异常堆栈对象
+6. Self(大写的)：当前类或子类自身的实例类型， 类型检查器会把 with ProductAPIClient() as client 中的 client 识别为 ProductAPIClient，而不是固定 APIClient
+7. with allure.step(f"HTTP {method} {normalized_path}"):创建 Allure 测试步骤， Allure 报告会把一次 HTTP 请求显示为一个独立步骤, 步骤内部还能附加请求和响应 JSON, allure.attach()
+        with allure.step(f"HTTP {method} {normalized_path}"):
+        allure.attach(json.dumps(payload), name="request body", attachment_type=allure.attachment_type.JSON)
+        resp = httpx.request(...)
+        allure.attach(resp.text, name="response")
+8.  httpx:
+        来源: 第三方库 httpx。
+                使用的对象
+                - httpx.Client
+                - httpx.Response
+                - httpx.Timeout
+                - httpx.BaseTransport
+                - httpx.HTTPError
+                功能
+                - 同步 HTTP 请求。
+                - 连接池。
+                - 超时。
+                - SSL 校验。
+                - base_url。
+                - 请求头合并。
+                - JSON 序列化。
+                - 网络异常。
+                - MockTransport 测试。
